@@ -54,6 +54,22 @@ Thumbs.db
 *.env.local
 !.env.example
 
+
+# Credentials and Keys
+*.pem
+*.crt
+*.key
+certs/
+secrets/
+credentials.json
+key.json
+*.p12
+*.jks
+.npmrc
+.yarnrc
+auth.json
+client_secret*.json
+
 # Prisma
 /prisma/migrations/
 /prisma/*.db

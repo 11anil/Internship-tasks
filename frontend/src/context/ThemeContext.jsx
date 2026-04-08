@@ -4,9 +4,13 @@ const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
-    // Check localStorage first
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) return savedTheme;
+    // Check cookies first
+    const cookieValue = document.cookie
+      .split('; ')
+      .find((row) => row.startsWith('theme='))
+      ?.split('=')[1];
+    
+    if (cookieValue) return cookieValue;
     
     // Then check system preference
     if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -32,8 +36,8 @@ export const ThemeProvider = ({ children }) => {
       body.classList.remove('dark');
     }
     
-    // Save to localStorage
-    localStorage.setItem('theme', theme);
+    // Save to cookies
+    document.cookie = `theme=${theme}; path=/; max-age=31536000; SameSite=Strict`;
   }, [theme]);
 
   const toggleTheme = () => {

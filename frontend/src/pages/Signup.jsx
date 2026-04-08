@@ -1,13 +1,19 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, User as UserIcon, UserPlus, Loader2, AlertCircle } from 'lucide-react';
-import axios from 'axios';
+import { useDispatch, useSelector } from 'react-redux';
+import { signup, clearError } from '../store/authSlice';
 
 const Signup = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { isLoading, error } = useSelector((state) => state.auth);
   const [formData, setFormData] = useState({ name: '', email: '', password: '' });
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+
+  // Clear any existing errors when component mounts
+  useEffect(() => {
+    dispatch(clearError());
+  }, [dispatch]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -15,16 +21,9 @@ const Signup = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setIsLoading(true);
-
-    try {
-      await axios.post('http://localhost:5000/api/users/signup', formData);
+    const resultAction = await dispatch(signup(formData));
+    if (signup.fulfilled.match(resultAction)) {
       navigate('/login');
-    } catch (err) {
-      setError(err.response?.data?.message || 'Failed to sign up. Please try again.');
-    } finally {
-      setIsLoading(false);
     }
   };
 

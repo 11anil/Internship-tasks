@@ -1,4 +1,7 @@
+import { useEffect } from 'react'
+import { useDispatch } from 'react-redux'
 import { Routes, Route } from 'react-router-dom'
+import { getMe } from './store/authSlice'
 import Header from './components/Header'
 import HeroSection from './components/HeroSection'
 import Posts from './pages/Posts'
@@ -10,6 +13,11 @@ import Profile from './pages/Profile'
 import Footer from './components/Footer'
 
 function App() {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(getMe());
+  }, [dispatch]);
 
   return (
     <>

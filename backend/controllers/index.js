@@ -1,8 +1,9 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import User from '../../models/User.js';
+import User from '../models/User.js';
 import auth from '../middleware/auth.js';
+import { sendWelcomeEmail } from '../utils/emailService.js';
 
 
 const router = express.Router();
@@ -13,6 +14,8 @@ const router = express.Router();
 
 // 1. Signup Route
 router.post('/signup', async (req, res) => {
+  console.log('--- Signup Request Received ---');
+  console.log('Email:', req.body.email);
   try {
     const { email, password, name } = req.body;
 
@@ -41,6 +44,9 @@ router.post('/signup', async (req, res) => {
       message: 'User created successfully', 
       user: { id: newUser.id, email: newUser.email, name: newUser.name }
     });
+
+    // Send welcome email (asynchronous, doesn't block response)
+    sendWelcomeEmail(email, name).catch(err => console.error('Delayed email error:', err));
   } catch (error) {
     console.error('Signup error:', error);
     res.status(500).json({ 
@@ -78,9 +84,16 @@ router.post('/login', async (req, res) => {
       { expiresIn: '1d' }
     );
 
+    // Set token in HttpOnly cookie
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 24 * 60 * 60 * 1000 // 1 day
+    });
+
     res.status(200).json({ 
       message: 'Login successful', 
-      token, 
       user: { id: user.id, email: user.email, name: user.name } 
     });
   } catch (error) {
@@ -89,11 +102,31 @@ router.post('/login', async (req, res) => {
   }
 });
 
+// 3. Logout Route
+router.post('/logout', (req, res) => {
+  res.clearCookie('token');
+  res.status(200).json({ message: 'Logout successful' });
+});
+
+// 4. Get Current User (Me) Route
+router.get('/me', auth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    res.status(200).json({ user });
+  } catch (error) {
+    console.error('Me error:', error);
+    res.status(500).json({ message: 'Server error fetching user' });
+  }
+});
+
 // ==========================================
 // Profile CRUD Routes (Protected)
 // ==========================================
 
-// 3. Get Profile (Read)
+// 5. Get Profile (Read)
 router.get('/profile', auth, async (req, res) => {
   try {
     // User ID is extracted from the JWT token via auth middleware
@@ -111,7 +144,7 @@ router.get('/profile', auth, async (req, res) => {
   }
 });
 
-// 4. Update Profile (Update)
+// 6. Update Profile (Update)
 router.put('/profile', auth, async (req, res) => {
   try {
     // User ID is extracted from the JWT token via auth middleware
@@ -142,7 +175,7 @@ router.put('/profile', auth, async (req, res) => {
   }
 });
 
-// 5. Delete Profile (Delete)
+// 7. Delete Profile (Delete)
 router.delete('/profile', auth, async (req, res) => {
   try {
     // User ID is extracted from the JWT token via auth middleware

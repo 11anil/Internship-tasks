@@ -1,18 +1,19 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Camera, Mail, Lock, Loader2, Save, AlertCircle, CheckCircle2, User as UserIcon, Shield, MapPin, Calendar } from 'lucide-react';
-import axios from 'axios';
+import apiClient from '../api/apiClient';
+import { useDispatch, useSelector } from 'react-redux';
+import { updateUser } from '../store/authSlice';
 
 const Profile = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { user: storedUser } = useSelector((state) => state.auth);
   const [formData, setFormData] = useState({ name: '', email: '', password: '', joinedDate: '' });
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-
-  // Get current user session from LocalStorage
-  const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
 
   useEffect(() => {
     if (!storedUser) {
@@ -22,10 +23,7 @@ const Profile = () => {
     
     const fetchProfile = async () => {
       try {
-        const token = localStorage.getItem('token');
-        const response = await axios.get('http://localhost:5000/api/users/profile', {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const response = await apiClient.get('/users/profile');
         const dateObj = new Date(response.data.user.createdAt);
         const formattedDate = !isNaN(dateObj) ? dateObj.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'Recently';
 
@@ -55,22 +53,18 @@ const Profile = () => {
     setSuccessMessage('');
     setIsLoading(true);
 
-    try {
-      const token = localStorage.getItem('token');
-      const payload = { 
-        name: formData.name, 
-        email: formData.email 
-      };
-      
-      if (formData.password.trim() !== '') {
-        payload.password = formData.password;
-      }
+    const payload = {
+      name: formData.name,
+      email: formData.email
+    };
+    if (formData.password) {
+      payload.password = formData.password;
+    }
 
-      const response = await axios.put('http://localhost:5000/api/users/profile', payload, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+    try {
+      const response = await apiClient.put('/users/profile', payload);
       
-      localStorage.setItem('user', JSON.stringify(response.data.user));
+      dispatch(updateUser(response.data.user));
       setSuccessMessage('Profile updated successfully!');
       setFormData(prev => ({ ...prev, password: '' }));
     } catch (err) {

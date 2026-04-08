@@ -5,25 +5,9 @@ const TodoContext = createContext();
 export const useTodos = () => useContext(TodoContext);
 
 export const TodoProvider = ({ children }) => {
-  const [todos, setTodos] = useState(() => {
-    // Load initial todos from localStorage, or start empty
-    const savedTodos = localStorage.getItem('my_todos');
-    if (savedTodos) {
-      try {
-        return JSON.parse(savedTodos);
-      } catch (e) {
-        console.error('Failed to parse todos from localStorage', e);
-      }
-    }
-    return [];
-  });
+  const [todos, setTodos] = useState([]);
   
   const [loading] = useState(false);
-
-  // Save to localStorage whenever todos change
-  useEffect(() => {
-    localStorage.setItem('my_todos', JSON.stringify(todos));
-  }, [todos]);
 
   const addTodoItem = async (newTodoData) => {
     // Generate a unique ID since we're entirely local now

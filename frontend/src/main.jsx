@@ -6,14 +6,19 @@ import { BrowserRouter } from 'react-router-dom'
 import { TodoProvider } from './context/TodoContext'
 import { ThemeProvider } from './context/ThemeContext'
 
+import { Provider } from 'react-redux'
+import store from './store/store'
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
-      <ThemeProvider>
-        <TodoProvider>
-          <App />
-        </TodoProvider>
-      </ThemeProvider>
-    </BrowserRouter>
+    <Provider store={store}>
+      <BrowserRouter>
+        <ThemeProvider>
+          <TodoProvider>
+            <App />
+          </TodoProvider>
+        </ThemeProvider>
+      </BrowserRouter>
+    </Provider>
   </StrictMode>,
 )

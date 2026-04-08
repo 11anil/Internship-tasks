@@ -2,18 +2,20 @@ import { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useDispatch, useSelector } from 'react-redux';
+import { logoutUser } from '../store/authSlice';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { theme, toggleTheme } = useTheme();
-
-  // Simple auth check via localStorage
-  const isAuthenticated = !!localStorage.getItem('token');
+  
+  const { user } = useSelector((state) => state.auth);
+  const isAuthenticated = !!user;
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    dispatch(logoutUser());
     navigate('/login');
   };
 
