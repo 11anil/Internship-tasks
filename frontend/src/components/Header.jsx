@@ -49,7 +49,7 @@ const Header = () => {
           <NavLink to="/posts" className={linkStyles}>
             Posts
           </NavLink>
-          <NavLink to="/albums" className={linkStyles}>
+          <NavLink to="/albums" className={linkStyles} target="_blank" rel="noopener noreferrer">
             Albums
           </NavLink>
           <NavLink to="/todos" className={linkStyles}>
@@ -125,7 +125,7 @@ const Header = () => {
             <NavLink to="/posts" onClick={() => setIsMenuOpen(false)} className={mobileLinkStyles}>
               Posts
             </NavLink>
-            <NavLink to="/albums" onClick={() => setIsMenuOpen(false)} className={mobileLinkStyles}>
+            <NavLink to="/albums" onClick={() => setIsMenuOpen(false)} className={mobileLinkStyles} target="_blank" rel="noopener noreferrer">
               Albums
             </NavLink>
             <NavLink to="/todos" onClick={() => setIsMenuOpen(false)} className={mobileLinkStyles}>
